@@ -35,6 +35,13 @@ class ResourceDirectoryDTO(BaseModel):
         return [ResourceDirectoryDTO(**resource) for resource in directory_data]
 
 
+class NegotiatorResourceOrganizationDTO(BaseModel):
+    """
+    The Organization a Negotiator Resource belongs to, as embedded in the Resource representation.
+    """
+    id: int
+    externalId: str
+
 class NegotiatorResourceDTO(BaseModel):
     """
     Class representing a Resource in the Negotiator.
@@ -46,6 +53,7 @@ class NegotiatorResourceDTO(BaseModel):
     contactEmail: Optional[str] = Field(default='')
     uri: Optional[str] = Field(default='')
     withdrawn: Optional[bool] = Field(default=False)
+    organization: Optional[NegotiatorResourceOrganizationDTO] = Field(default=None)
 
     @staticmethod
     def parse(negotiator_data):
