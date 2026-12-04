@@ -70,6 +70,7 @@ def add_or_update_collection(
     operation: Literal["insert", "update"] = "insert",
     nn_id="NL",
     nn_description="Netherlands",
+    biobank_id="bbmri-eric:ID:NL_biobank2",
 ):
     query = f"mutation {operation}($value:[CollectionsInput]){{{operation}(Collections:$value){{message}}}}"
     variables = {
@@ -83,7 +84,7 @@ def add_or_update_collection(
                 "withdrawn": collection_withdrawn,
                 "national_node": {"id": nn_id, "description": nn_description},
                 "network": network,
-                "biobank": {"id": "bbmri-eric:ID:NL_biobank2"},
+                "biobank": {"id": biobank_id},
                 "biobank_label": "Biobank2",
                 "type": {"name": "OTHER"},
                 "order_of_magnitude": {"name": 0},
