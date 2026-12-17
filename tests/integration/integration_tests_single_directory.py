@@ -21,7 +21,6 @@ from main import cron_job
 from config import LOG
 
 from clients.directory_client import DirectoryClient
-from utils import get_all_directory_resources_networks_links
 from tests.config.loader import DIRECTORY_SOURCES
 from .utils import (
     add_or_update_biobank,
@@ -860,3 +859,23 @@ def test_biobank_sync_when_no_service_added():
     )
     assert len(negotiator_organizations_after_adding_biobank ) == len(
         negotiator_organizations_before_adding_biobank) + 1
+
+def test_resource_sync_when_moved_to_another_biobank():
+    collection_id = "test_negotiator_sync_moved_coll"
+    add_or_update_collection(session, directory_url, collection_id, "moved collection", "moved collection",
+                             [], "bbmri-eric:contactID:EU_network", False, "insert",
+                             biobank_id="bbmri-eric:ID:NL_biobank2")
+    cron_job()
+    resource_before = get_resource_by_source_id(collection_id, pytest.negotiator_client.get_all_resources())
+    assert resource_before is not None
+    assert resource_before.organization.externalId == "bbmri-eric:ID:NL_biobank2"
+
+    add_or_update_collection(session, directory_url, collection_id, "moved collection", "moved collection",
+                             [], "bbmri-eric:contactID:EU_network", False, "update",
+                             biobank_id="bbmri-eric:ID:DE_biobank1")
+    cron_job()
+    resource_after = get_resource_by_source_id(collection_id, pytest.negotiator_client.get_all_resources())
+    assert resource_after.organization.externalId == "bbmri-eric:ID:DE_biobank1"
+    assert resource_after.id == resource_before.id  # moved, not recreated
+
+    delete_object_from_directory(session, directory_url, collection_id, "Collections")

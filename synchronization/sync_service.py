@@ -119,6 +119,8 @@ def sync_resources(negotiator_client: NegotiatorAPIClient, directory_resources: 
         external_id = directory_resource.id
         source = directory_resource.sync_source_url
         negotiator_resource = get_negotiator_resource_by_external_id(negotiator_resources, external_id)
+        negotiator_organization = get_negotiator_organization_by_external_id(negotiator_organizations,
+                                                                             directory_resource.biobank.id)
         if not negotiator_resource:
             LOG.info(f'Resource with external id {external_id} coming from source {source} not found, including it to the list of resources to add')
             negotiator_organization = get_negotiator_organization_by_external_id(negotiator_organizations,
@@ -129,7 +131,10 @@ def sync_resources(negotiator_client: NegotiatorAPIClient, directory_resources: 
                 continue
             resources_to_add.append(resource_create_dto(directory_resource, negotiator_organization.id))
         else:
+            organization_changed = (negotiator_resource.organization is not None and
+                                    negotiator_resource.organization.externalId != directory_resource.biobank.id)
             if (
+                    organization_changed or
                     check_fields(negotiator_resource.name, directory_resource.name) or
                     check_fields(negotiator_resource.description, directory_resource.description) or
                     (directory_resource.contact is not None and check_fields(negotiator_resource.contactEmail,
@@ -142,7 +147,9 @@ def sync_resources(negotiator_client: NegotiatorAPIClient, directory_resources: 
                 negotiator_client.update_resource_data(negotiator_resource.id, directory_resource.id,
                                                        directory_resource.name,
                                                        directory_resource.description, directory_resource_contact_email,
-                                                       directory_resource.withdrawn)
+                                                       directory_resource.withdrawn,
+                                                       organization_id=negotiator_organization.id if negotiator_organization else None
+                                                       )
     if len(resources_to_add) > 0:
         negotiator_client.add_resources(resources_to_add)
 

@@ -190,7 +190,7 @@ class NegotiatorAPIClient:
             raise NegotiatorAPIException(f'Error occurred while trying to add resources: {response.text}')
         return response.json()
 
-    def update_resource_data(self, id, source_id, name, description, contact_email, withdrawn):
+    def update_resource_data(self, id, source_id, name, description, contact_email, withdrawn, organization_id=None):
         """
         Updates the information of a specific Resource in the Negotiator.
         Parameters:
@@ -200,11 +200,16 @@ class NegotiatorAPIClient:
             description: the description of the Resource to be updated
             contact_email: the contact email of the Resource to be updated
             withdrawn: the withdrawn flag to be updated
+            organization_id: the Negotiator id of the Organization the Resource has to be moved to;
+                         if None, the Organization is not changed
+
         """
+        body = {'name': name, 'description': description, 'contactEmail': contact_email,
+                'withdrawn': withdrawn, 'uri': create_collection_production_uri(source_id)}
+        if organization_id is not None:
+            body['organizationId'] = organization_id
         response = self.patch(f'resources/{id}',
-                              data=json.dumps(
-                                  {'name': name, 'description': description, 'contactEmail': contact_email,
-                                   'withdrawn': withdrawn, 'uri': create_collection_production_uri(source_id)}))
+                              data=json.dumps(body))
         if response.status_code not in self.success_codes:
             raise NegotiatorAPIException(f'Error occurred while trying to update resource: {response.text}')
 
